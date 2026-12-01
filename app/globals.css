@@ -73,3 +73,24 @@
 @media(max-width:900px){.auction-watcher{min-height:108px;margin:13px 0 15px}.auction-watcher-art{flex-basis:92px;width:92px;height:92px}}
 @media(max-width:680px){.auction-watcher{gap:9px;min-height:91px;padding:6px 11px 6px 5px}.auction-watcher-art{flex-basis:78px;width:78px;height:78px}.auction-watcher-copy{gap:4px}.auction-watcher-label{font-size:8px}.auction-watcher-copy strong{font-size:12px}.auction-watcher-copy small{font-size:10px}.auction-watcher-down{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.auction-watcher-robot,.auction-robot-shadow,.auction-robot-antenna-light,.auction-robot-eye,.auction-robot-pupil,.auction-robot-spark,.auction-watcher-down{animation:none}}
+
+/* Auction reactions: hello on arrival, a cheer for a bid, and a gentle last-minute frown. */
+.auction-robot-frown{display:none;stroke:#72dff0;stroke-width:2.8;stroke-linecap:round}
+.auction-watcher.mood-greeting{border-color:#53c1e555}
+.auction-watcher.mood-greeting .auction-robot-arm{transform-box:fill-box;transform-origin:center;animation:auction-robot-wave .75s ease-in-out infinite alternate}
+.auction-watcher.mood-happy{border-color:#ff5aa866;background:linear-gradient(112deg,#241324 0%,#17151d 74%)}
+.auction-watcher.mood-happy .auction-robot-cheek{opacity:1}
+.auction-watcher.mood-happy .auction-robot-smile{stroke:#ff5aa8;stroke-width:3.6}
+.auction-watcher.mood-happy .auction-robot-spark{color:#ff7db8;animation-duration:.7s}
+.auction-watcher.mood-happy .auction-watcher-label,.auction-watcher.mood-happy .auction-watcher-down{color:#ff78b5}
+.auction-watcher.mood-happy .auction-robot-arm{transform-box:fill-box;transform-origin:center;animation:auction-robot-cheer .42s ease-in-out infinite alternate}
+.auction-watcher.mood-sad{border-color:#d6a65b66;background:linear-gradient(112deg,#211d16 0%,#17151d 74%)}
+.auction-watcher.mood-sad .auction-robot-smile{display:none}
+.auction-watcher.mood-sad .auction-robot-frown{display:block;stroke:#e7bd78}
+.auction-watcher.mood-sad .auction-robot-eye{animation:none;transform:scaleY(.76) translateY(2px)}
+.auction-watcher.mood-sad .auction-robot-cheek{fill:#e6a36f;opacity:.48}
+.auction-watcher.mood-sad .auction-robot-antenna-light{fill:#e7b869;animation-duration:2.6s}
+.auction-watcher.mood-sad .auction-watcher-label,.auction-watcher.mood-sad .auction-watcher-down{color:#e8c17f}
+@keyframes auction-robot-wave{from{transform:rotate(-8deg)}to{transform:rotate(9deg)}}
+@keyframes auction-robot-cheer{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-3px) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.auction-watcher.mood-greeting .auction-robot-arm,.auction-watcher.mood-happy .auction-robot-arm{animation:none}}

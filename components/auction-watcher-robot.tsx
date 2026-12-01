@@ -1,6 +1,57 @@
-export function AuctionWatcherRobot() {
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+
+type RobotMood = "greeting" | "happy" | "sad" | "watching";
+
+type AuctionWatcherRobotProps = {
+  bidCount: number;
+  secondsRemaining: number | null;
+  justPlacedBid: boolean;
+};
+
+export function AuctionWatcherRobot({ bidCount, secondsRemaining, justPlacedBid }: AuctionWatcherRobotProps) {
+  const [reaction, setReaction] = useState<"greeting" | "happy" | null>(justPlacedBid ? "happy" : "greeting");
+  const reactionTimer = useRef<number | null>(null);
+  const previousBidCount = useRef(bidCount);
+  const ownBidSignal = useRef(justPlacedBid);
+  const react = useCallback((next: "greeting" | "happy", duration: number) => {
+    if (reactionTimer.current !== null) window.clearTimeout(reactionTimer.current);
+    setReaction(next);
+    reactionTimer.current = window.setTimeout(() => {
+      setReaction(null);
+      reactionTimer.current = null;
+    }, duration);
+  }, []);
+
+  useEffect(() => {
+    ownBidSignal.current = justPlacedBid;
+    react(justPlacedBid ? "happy" : "greeting", justPlacedBid ? 4800 : 3600);
+    return () => {
+      if (reactionTimer.current !== null) window.clearTimeout(reactionTimer.current);
+    };
+  }, [justPlacedBid, react]);
+
+  useEffect(() => {
+    if (previousBidCount.current !== bidCount) {
+      ownBidSignal.current = false;
+      react("happy", 4800);
+    }
+    previousBidCount.current = bidCount;
+  }, [bidCount, react]);
+
+  const mood: RobotMood = reaction ?? (secondsRemaining !== null && secondsRemaining <= 60 ? "sad" : "watching");
+  const label = mood === "greeting" ? "Hi there! Glad you're here!"
+    : mood === "happy" ? ownBidSignal.current ? "Yay, your bid is in! Nice one!" : "Ooh, a new bid! Let's go!"
+    : mood === "sad" ? "Aww, the auction is nearly over!"
+    : "I'm watching the bids with you!";
+  const note = mood === "greeting" ? "Let's see who wins this one."
+    : mood === "happy" ? "That was exciting! Keep an eye on the price."
+    : mood === "sad" ? "Last minute! One more bid could change everything."
+    : "Hang tight. Every second counts.";
+
   return (
-    <div className="auction-watcher" role="status" aria-label="Bidi is watching the live auction with you">
+    <div className={`auction-watcher mood-${mood}`} role="status" aria-live="polite" aria-label={label}>
       <div className="auction-watcher-art" aria-hidden="true">
         <svg className="auction-watcher-robot" viewBox="0 0 150 138" fill="none">
           <ellipse className="auction-robot-shadow" cx="76" cy="128" rx="43" ry="6" />
@@ -14,6 +65,7 @@ export function AuctionWatcherRobot() {
           <circle className="auction-robot-pupil" cx="62" cy="58" r="2" />
           <circle className="auction-robot-pupil" cx="90" cy="58" r="2" />
           <path className="auction-robot-smile" d="M65 68c5 7 15 7 20 0" />
+          <path className="auction-robot-frown" d="M65 74c5-7 15-7 20 0" />
           <circle className="auction-robot-cheek" cx="49" cy="67" r="3" />
           <circle className="auction-robot-cheek" cx="101" cy="67" r="3" />
           <path className="auction-robot-neck" d="M68 96v7m14-7v7" />
@@ -27,10 +79,10 @@ export function AuctionWatcherRobot() {
       </div>
       <div className="auction-watcher-copy">
         <span className="auction-watcher-label"><i className="live-dot" /> BIDI'S AUCTION WATCH</span>
-        <strong>I'm watching the bids with you!</strong>
-        <small>Hang tight. Every second counts.</small>
+        <strong>{label}</strong>
+        <small>{note}</small>
       </div>
-      <span className="auction-watcher-down" aria-hidden="true">↓</span>
+      <span className="auction-watcher-down" aria-hidden="true">{mood === "sad" ? "⌛" : mood === "happy" ? "♥" : "↓"}</span>
     </div>
   );
 }
